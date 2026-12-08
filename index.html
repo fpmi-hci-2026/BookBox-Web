@@ -3,11 +3,118 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>BookBox</title>
+    <meta name="theme-color" content="#F7F4EE" />
+    <title>Каталог книг · BookBox</title>
+    <link rel="stylesheet" href="/src/fonts.css" />
+    <link rel="stylesheet" href="/src/catalog.css" />
   </head>
   <body>
-    <main>
-      <h1>BookBox</h1>
+    <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./">Book<span>Box</span></a>
+        <nav class="site-nav" aria-label="Разделы каталога">
+          <a href="#catalog" aria-current="page">Каталог</a>
+          <button type="button" id="newest" aria-pressed="false">Новинки</button>
+        </nav>
+        <form class="search" id="search-form" role="search">
+          <label for="search-input" class="visually-hidden">Название, автор или ISBN</label>
+          <input id="search-input" type="search" maxlength="200" placeholder="Название, автор или ISBN" />
+          <button class="icon-button" type="submit" aria-label="Найти книги">
+            <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-search" /></svg>
+          </button>
+        </form>
+      </div>
+    </header>
+
+    <main class="container catalog-main" id="catalog" tabindex="-1">
+      <div class="page-heading">
+        <h1>Каталог книг</h1>
+        <p id="book-count" class="muted" role="status"></p>
+      </div>
+
+      <div class="catalog-layout">
+        <button class="button button-outline filter-toggle" id="filter-toggle" type="button" aria-expanded="false" aria-controls="catalog-filters">
+          <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-sliders-horizontal" /></svg>
+          <span id="filter-toggle-label">Фильтры</span>
+        </button>
+
+        <aside class="filters" id="catalog-filters" data-open="false" aria-labelledby="filter-title">
+          <h2 id="filter-title">Фильтры <svg class="icon" aria-hidden="true"><use href="/icons.svg#i-sliders-horizontal" /></svg></h2>
+          <form id="filter-form" novalidate>
+            <fieldset>
+              <legend>Цена, BYN</legend>
+              <div class="price-range">
+                <label>От <input id="min-price" inputmode="decimal" maxlength="14" aria-label="Цена от" placeholder="0" /></label>
+                <label>До <input id="max-price" inputmode="decimal" maxlength="14" aria-label="Цена до" placeholder="Без лимита" /></label>
+              </div>
+              <button class="chip price-preset" id="price-preset" type="button" aria-pressed="false">До 30 BYN</button>
+              <p class="field-error" id="price-error" role="alert" hidden></p>
+            </fieldset>
+
+            <div class="filter-group">
+              <label class="field-label" for="genre">Жанр</label>
+              <select id="genre"><option value="">Все жанры</option></select>
+            </div>
+
+            <div class="filter-group">
+              <label class="checkbox-label"><input id="in-stock" type="checkbox" /> Только в наличии</label>
+            </div>
+
+            <div class="filter-actions">
+              <button class="button button-primary" type="submit">Применить</button>
+              <button class="button button-outline" id="reset-filters" type="button">Сбросить</button>
+            </div>
+          </form>
+        </aside>
+
+        <section class="catalog-results" aria-label="Книги">
+          <div class="chips" id="applied-filters" aria-label="Применённые фильтры" hidden></div>
+
+          <div class="toolbar">
+            <span class="muted" id="result-range"></span>
+            <label class="sort-control">
+              <span class="visually-hidden">Сортировка книг</span>
+              <select id="sort">
+                <option value="relevance">По умолчанию</option>
+                <option value="newest">Сначала новые</option>
+                <option value="price_asc">Сначала дешевле</option>
+                <option value="price_desc">Сначала дороже</option>
+                <option value="title">По названию</option>
+              </select>
+            </label>
+          </div>
+
+          <div id="results-body" aria-busy="true">
+            <div id="feedback" class="notice" role="status">
+              <p id="feedback-title">Загружаем каталог…</p>
+              <p id="feedback-detail" class="muted" hidden></p>
+              <button class="button button-primary" id="retry" type="button" hidden>Повторить запрос</button>
+            </div>
+            <ul id="books" class="book-grid" aria-label="Результаты поиска" hidden></ul>
+          </div>
+
+          <nav id="pages" class="pages" aria-label="Страницы каталога" hidden>
+            <button type="button" class="button button-outline" id="previous-page">Назад</button>
+            <span id="page-counter"></span>
+            <button type="button" class="button button-outline" id="next-page">Дальше</button>
+          </nav>
+        </section>
+      </div>
     </main>
+
+    <template id="book-template">
+      <li class="book-card">
+        <article>
+          <div class="book-cover" aria-hidden="true"><span class="cover-title"></span></div>
+          <h2 class="book-title"></h2>
+          <p class="book-author"></p>
+          <p class="book-price"><span></span> <small>BYN</small></p>
+          <p class="book-availability"></p>
+        </article>
+      </li>
+    </template>
+
+    <script type="module" src="/src/catalog.js"></script>
   </body>
 </html>
