@@ -53,7 +53,9 @@ function renderBook(book) {
   const cover = card.querySelector('.book-cover');
   cover.dataset.tone = String((Number.parseInt(book.id.slice(-2), 16) || 0) % 6);
   card.querySelector('.cover-title').textContent = book.title;
-  card.querySelector('.book-title').textContent = book.title;
+  const link = card.querySelector('.book-title a');
+  link.textContent = book.title;
+  link.href = `#book/${encodeURIComponent(book.id)}`;
   card.querySelector('.book-author').textContent = book.authors.map(({ name }) => name).join(', ');
   card.querySelector('.book-price span').textContent = priceFormatter.format(book.price);
   const availability = card.querySelector('.book-availability');
@@ -231,3 +233,5 @@ async function loadGenres() {
 
 loadGenres();
 loadBooks();
+
+window.addEventListener('bookbox:catalog-refresh', loadBooks);
