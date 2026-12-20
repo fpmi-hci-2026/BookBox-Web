@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#F7F4EE">
     <title>Каталог книг · BookBox</title>
-    <link rel="icon" href="data:,">
+    <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" type="image/x-icon">
+    <link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
     <link rel="stylesheet" href="/src/fonts.css">
     <link rel="stylesheet" href="/src/catalog.css">
   </head>
@@ -13,12 +15,13 @@
     <a class="skip-link" id="skip-link" href="#catalog">Перейти к содержимому</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a class="brand" href="#catalog">Book<span>Box</span></a>
+        <a class="brand" href="#catalog"><img class="brand-mark" src="/branding/bookbox-mark.png" width="44" height="44" alt=""><span class="brand-name">Book<span>Box</span></span></a>
         <nav class="site-nav" aria-label="Основная навигация">
           <a href="#catalog">Каталог</a>
           <a href="#cart" id="cart-link">Корзина</a>
           <a href="#orders">Заказы</a>
           <a href="#login" id="account-link">Войти</a>
+          <a href="#admin/books" id="admin-link" aria-label="Книги: управление каталогом" hidden>Книги</a>
         </nav>
         <form class="search" id="search-form" role="search">
           <label for="search-input" class="visually-hidden">Название, автор или ISBN</label>

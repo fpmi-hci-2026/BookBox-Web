@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [lab7, lab8, main]
+    branches: [lab7, lab8, lab9, main]
   pull_request:
   workflow_dispatch:
 
@@ -47,8 +47,17 @@ jobs:
         run: |
           find src -name '*.js' -print0 | xargs -0 -n1 node --check
 
-      - name: Run static tests
-        run: npm test
+      - name: Run static tests with coverage
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bookbox-web-coverage
+          path: coverage/
+          if-no-files-found: error
+          retention-days: 14
 
   build:
     name: Build the web application

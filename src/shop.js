@@ -1,4 +1,5 @@
 import { request } from './api.js';
+import { renderAdmin } from './admin.js';
 import {
   accountFields, deliveryFields, deliveryOptions, formatDate, formatMoney, giftFee,
   orderNumber, orderStatus, problemFields, problemMessage, validateFields,
@@ -11,10 +12,10 @@ const catalog = byId('catalog');
 const cartLink = byId('cart-link');
 const accountLink = byId('account-link');
 const sessionKey = 'bookbox-session';
-const protectedPages = ['cart', 'checkout', 'orders', 'order', 'account'];
+const protectedPages = ['cart', 'checkout', 'orders', 'order', 'account', 'admin'];
 let session = readSession();
 let cart;
-let pendingRoute = 'cart';
+let pendingRoute = 'account';
 let sessionMessage = '';
 let currentRequest;
 let renderedRoute = '';
@@ -75,8 +76,9 @@ function updateNavigation(page = renderedRoute.split('/')[0] || 'catalog') {
   cartLink.textContent = cart?.totalQuantity ? `Корзина (${cart.totalQuantity})` : 'Корзина';
   accountLink.textContent = session ? 'Аккаунт' : 'Войти';
   accountLink.href = session ? '#account' : '#login';
+  byId('admin-link').hidden = !session?.account?.roles?.includes('admin');
   for (const anchor of document.querySelectorAll('.site-nav a')) {
-    if (anchor.hash === `#${page}`) anchor.setAttribute('aria-current', 'page');
+    if (anchor.hash.split('/')[0] === `#${page}`) anchor.setAttribute('aria-current', 'page');
     else anchor.removeAttribute('aria-current');
   }
 }
@@ -138,7 +140,7 @@ function updateError(element, message = '') {
 async function action(scope, run, onError) {
   if (submitting) return;
   submitting = true;
-  const controls = [...scope.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled)')];
+  const controls = [...scope.querySelectorAll('button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled)')];
   controls.forEach((control) => { control.disabled = true; });
   try {
     await run();
@@ -207,7 +209,7 @@ function renderCart(value, failure = '') {
     minus.setAttribute('aria-label', `Уменьшить количество «${book.title}»`);
     plus.setAttribute('aria-label', `Увеличить количество «${book.title}»`);
     remove.setAttribute('aria-label', `Удалить «${book.title}»`);
-    minus.disabled = quantity <= 1;
+    minus.disabled = book.archived || quantity <= 1;
     plus.disabled = quantity >= Math.min(book.stock, 99);
     for (const [control, next] of [[minus, quantity - 1], [plus, quantity + 1], [remove, null]]) {
       control.addEventListener('click', () => action(panel, async () => {
@@ -222,9 +224,10 @@ function renderCart(value, failure = '') {
         }
       }, (exception) => updateError(error, problemMessage(exception, 'Не удалось изменить корзину. Обновите её и повторите.'))));
     }
-    const title = el('a', { href: `#book/${book.id}` }, book.title);
+    const title = book.archived ? el('span', {}, book.title) : el('a', { href: `#book/${book.id}` }, book.title);
     items.append(el('li', { class: 'shop-row', 'data-book-id': book.id },
-      el('div', {}, el('h2', {}, title), paragraph(formatMoney(lineTotal))),
+      el('div', {}, el('h2', {}, title), paragraph(formatMoney(lineTotal)),
+        book.archived ? paragraph('Книга снята с продажи. Удалите её из корзины перед оформлением.', 'shop-error') : null),
       actionRow(minus, el('output', { 'aria-label': `Количество «${book.title}»` }, String(quantity)), plus, remove)));
   }
   setPage('Корзина', panel);
@@ -288,7 +291,7 @@ function showAuth(register) {
     if (!form.isConnected) return;
     updateSession({ accessToken, account, expiresAt: Date.now() + expiresIn * 1000 });
     const destination = pendingRoute;
-    pendingRoute = 'cart';
+    pendingRoute = 'account';
     navigate(destination);
     loadCartCount();
   }, register ? 'Не удалось зарегистрироваться. Повторите попытку.' : 'Не удалось войти. Проверьте почту и пароль.');
@@ -370,10 +373,11 @@ function showAccount(account) {
   const logout = button('Выйти');
   logout.addEventListener('click', () => {
     updateSession(null);
-    pendingRoute = 'cart';
+    pendingRoute = 'account';
     navigate('catalog');
   });
-  setPage('Аккаунт', block(paragraph(account.displayName), paragraph(account.email, 'muted'), actionRow(link('Мои заказы', 'orders'), logout)));
+  setPage('Аккаунт', block(paragraph(account.displayName), paragraph(account.email, 'muted'),
+    actionRow(link('Мои заказы', 'orders'), account.roles.includes('admin') ? link('Управление книгами', 'admin/books') : null, logout)));
 }
 
 async function render() {
@@ -403,6 +407,24 @@ async function render() {
     return loginFor(rawRoute, expired);
   }
   if (page === 'login' || page === 'register') return session ? navigate('account') : showAuth(page === 'register');
+
+  if (page === 'admin') {
+    setPage('Управление книгами', block(el('p', { role: 'status' }, 'Загружаем…')));
+    try {
+      const account = await authorized('/me', { signal: controller.signal });
+      session.account = account;
+      updateNavigation(page);
+      if (!account.roles.includes('admin')) {
+        setPage('Доступ запрещён', block(paragraph('Управление книгами доступно только администратору.'), link('К каталогу', 'catalog')));
+        return;
+      }
+      await renderAdmin({ route: rawRoute, signal: controller.signal, authorized, setPage,
+        el, paragraph, block, actionRow, link, button, action, inlineError, updateError, navigate });
+    } catch (error) {
+      if (!controller.signal.aborted && error.name !== 'AbortError' && renderedRoute === rawRoute) panelError('Управление книгами', error, rawRoute);
+    }
+    return;
+  }
 
   const routes = {
     book: ['Карточка книги', () => request(`/books/${encodeURIComponent(id || '')}`, { signal: controller.signal }), showBook],
