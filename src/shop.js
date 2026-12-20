@@ -14,7 +14,7 @@ const sessionKey = 'bookbox-session';
 const protectedPages = ['cart', 'checkout', 'orders', 'order', 'account'];
 let session = readSession();
 let cart;
-let pendingRoute = 'cart';
+let pendingRoute = 'account';
 let sessionMessage = '';
 let currentRequest;
 let renderedRoute = '';
@@ -288,7 +288,7 @@ function showAuth(register) {
     if (!form.isConnected) return;
     updateSession({ accessToken, account, expiresAt: Date.now() + expiresIn * 1000 });
     const destination = pendingRoute;
-    pendingRoute = 'cart';
+    pendingRoute = 'account';
     navigate(destination);
     loadCartCount();
   }, register ? 'Не удалось зарегистрироваться. Повторите попытку.' : 'Не удалось войти. Проверьте почту и пароль.');
@@ -370,7 +370,7 @@ function showAccount(account) {
   const logout = button('Выйти');
   logout.addEventListener('click', () => {
     updateSession(null);
-    pendingRoute = 'cart';
+    pendingRoute = 'account';
     navigate('catalog');
   });
   setPage('Аккаунт', block(paragraph(account.displayName), paragraph(account.email, 'muted'), actionRow(link('Мои заказы', 'orders'), logout)));

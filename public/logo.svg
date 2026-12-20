@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 40" role="img" aria-label="BookBox">
+  <g transform="scale(0.625)">
+  <rect width="64" height="64" rx="14" fill="#2F5D62"/>
+  <path d="M32 19c-6-3.5-12.5-4.5-19-2.5v29c6.5-2 13-1 19 2.5V19Z" fill="#F7F4EE"/>
+  <path d="M32 19c6-3.5 12.5-4.5 19-2.5v29c-6.5-2-13-1-19 2.5V19Z" fill="#EDE5D6"/>
+  <path d="M32 19v29" stroke="#B08D57" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M28.5 14.5h7v14l-3.5-2.6-3.5 2.6v-14Z" fill="#B08D57"/>
+  <path d="M17 24c3.5-.8 7-.6 10.5.8M17 30c3.5-.8 7-.6 10.5.8M17 36c3.5-.8 7-.6 10.5.8M47 24c-3.5-.8-7-.6-10.5.8M47 30c-3.5-.8-7-.6-10.5.8M47 36c-3.5-.8-7-.6-10.5.8" stroke="#2F5D62" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>
+</g>
+  <text x="48" y="29" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="27" letter-spacing="-0.4">Book<tspan fill="#B08D57">Box</tspan></text>
+</svg>

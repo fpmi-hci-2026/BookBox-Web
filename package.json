@@ -10,9 +10,11 @@
     "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "test": "node --test"
+    "test": "node --test",
+    "test:coverage": "c8 --reporter=text --reporter=lcov --reporter=json-summary --reporter=json --check-coverage --lines 60 --functions 60 --branches 60 --statements 60 --include=src/shop-model.js node --test test/shop-model.test.mjs"
   },
   "devDependencies": {
+    "c8": "^12.0.0",
     "vite": "8.4.0"
   }
 }
